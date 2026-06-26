@@ -1,0 +1,441 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Django REST Users Training API",
+    "description": "Collection Postman pour tester l'API REST de gestion des utilisateurs.\n\n## Prérequis\n\n1. Démarrer l'API : `python manage.py runserver` ou `docker compose up`\n2. Créer un superutilisateur : `python manage.py createsuperuser`\n3. Importer l'environnement `django-rest-users-training.postman_environment.json`\n4. Exécuter **Obtenir un token JWT** pour remplir automatiquement `access_token` et `refresh_token`\n\n## Permissions\n\n- **Public** : health check, inscription, authentification JWT\n- **Utilisateur standard** : lecture/modification de son propre profil (`/users/me/`, `/users/{id}/` si id = soi)\n- **Admin (is_staff)** : CRUD complet sur tous les utilisateurs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": "1"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "health", ""]
+            },
+            "description": "Vérifie que l'API est en ligne. Aucune authentification requise."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentification",
+      "item": [
+        {
+          "name": "Inscription publique",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Martin\",\n  \"password\": \"Alice12345!\",\n  \"password_confirm\": \"Alice12345!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register", ""]
+            },
+            "description": "Crée un compte utilisateur non-admin. Endpoint public."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtenir un token JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const json = pm.response.json();",
+                  "  ",
+                  "    if (json.access) {",
+                  "        pm.collectionVariables.set('access_token', json.access);",
+                  "        pm.environment.set('access_token', json.access);",
+                  "    }",
+                  "  ",
+                  "    if (json.refresh) {",
+                  "        pm.collectionVariables.set('refresh_token', json.refresh);",
+                  "        pm.environment.set('refresh_token', json.refresh);",
+                  "    }",
+                  "  ",
+                  "    pm.test('Token obtenu avec succès', function () {",
+                  "        pm.expect(json.access).to.be.a('string');",
+                  "        pm.expect(json.refresh).to.be.a('string');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin12345!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/token/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "token", ""]
+            },
+            "description": "Authentifie un utilisateur et retourne les tokens `access` et `refresh`.\n\nLes tokens sont automatiquement enregistrés dans les variables `access_token` et `refresh_token`."
+          },
+          "response": []
+        },
+        {
+          "name": "Rafraîchir le token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const json = pm.response.json();",
+                  "  ",
+                  "    if (json.access) {",
+                  "        pm.collectionVariables.set('access_token', json.access);",
+                  "        pm.environment.set('access_token', json.access);",
+                  "    }",
+                  "  ",
+                  "    if (json.refresh) {",
+                  "        pm.collectionVariables.set('refresh_token', json.refresh);",
+                  "        pm.environment.set('refresh_token', json.refresh);",
+                  "    }",
+                  "  ",
+                  "    pm.test('Token rafraîchi avec succès', function () {",
+                  "        pm.expect(json.access).to.be.a('string');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/token/refresh/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "token", "refresh", ""]
+            },
+            "description": "Échange un refresh token contre un nouveau couple access/refresh (rotation activée)."
+          },
+          "response": []
+        },
+        {
+          "name": "Vérifier un token",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{access_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/token/verify/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "token", "verify", ""]
+            },
+            "description": "Vérifie la validité d'un access ou refresh token. Retourne 200 si valide, 401 sinon."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Utilisateurs",
+      "item": [
+        {
+          "name": "Lister les utilisateurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/?ordering=-date_joined&search=&is_active=true",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", ""],
+              "query": [
+                {
+                  "key": "ordering",
+                  "value": "-date_joined",
+                  "description": "Tri : id, username, email, date_joined (préfixer - pour décroissant)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Recherche sur username, email, first_name, last_name",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "Recherche admin sur username ou email",
+                  "disabled": true
+                },
+                {
+                  "key": "is_active",
+                  "value": "true",
+                  "description": "Filtrer par statut actif (admin uniquement)"
+                },
+                {
+                  "key": "is_staff",
+                  "value": "false",
+                  "description": "Filtrer par statut staff (admin uniquement)",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Liste paginée des utilisateurs.\n\n- **Admin** : tous les utilisateurs, avec filtres et recherche\n- **Utilisateur standard** : uniquement son propre profil"
+          },
+          "response": []
+        },
+        {
+          "name": "Créer un utilisateur (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const json = pm.response.json();",
+                  "    if (json.id) {",
+                  "        pm.collectionVariables.set('user_id', json.id);",
+                  "        pm.environment.set('user_id', json.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"bob\",\n  \"email\": \"bob@example.com\",\n  \"first_name\": \"Bob\",\n  \"last_name\": \"Dupont\",\n  \"password\": \"Bob12345!\",\n  \"password_confirm\": \"Bob12345!\",\n  \"is_active\": true,\n  \"is_staff\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", ""]
+            },
+            "description": "Crée un utilisateur. Réservé aux administrateurs (`is_staff=true`).\n\nL'ID créé est enregistré dans la variable `user_id`."
+          },
+          "response": []
+        },
+        {
+          "name": "Voir un utilisateur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "{{user_id}}", ""]
+            },
+            "description": "Récupère le détail d'un utilisateur par son ID.\n\nUn utilisateur standard ne peut consulter que son propre profil."
+          },
+          "response": []
+        },
+        {
+          "name": "Modifier partiellement un utilisateur",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Martin\",\n  \"email\": \"alice.martin@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "{{user_id}}", ""]
+            },
+            "description": "Met à jour partiellement un utilisateur. Le champ `username` est en lecture seule."
+          },
+          "response": []
+        },
+        {
+          "name": "Remplacer un utilisateur",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice.martin@example.com\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Martin\",\n  \"is_active\": true,\n  \"is_staff\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "{{user_id}}", ""]
+            },
+            "description": "Remplace entièrement les champs modifiables d'un utilisateur (PUT)."
+          },
+          "response": []
+        },
+        {
+          "name": "Supprimer un utilisateur (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "{{user_id}}", ""]
+            },
+            "description": "Supprime un utilisateur. Réservé aux administrateurs."
+          },
+          "response": []
+        },
+        {
+          "name": "Mon profil (me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const json = pm.response.json();",
+                  "    if (json.id) {",
+                  "        pm.collectionVariables.set('user_id', json.id);",
+                  "        pm.environment.set('user_id', json.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/me/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "me", ""]
+            },
+            "description": "Retourne le profil de l'utilisateur connecté. Met à jour `user_id` automatiquement."
+          },
+          "response": []
+        },
+        {
+          "name": "Changer le mot de passe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"old_password\": \"Alice12345!\",\n  \"new_password\": \"Alice67890!\",\n  \"new_password_confirm\": \"Alice67890!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}/change_password/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "{{user_id}}", "change_password", ""]
+            },
+            "description": "Change le mot de passe d'un utilisateur.\n\n- **Utilisateur standard** : doit fournir `old_password` correct\n- **Admin** : peut changer le mot de passe sans vérifier l'ancien"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

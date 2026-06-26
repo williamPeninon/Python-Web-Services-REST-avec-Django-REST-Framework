@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "Django REST Users Training",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000"},
+    {"key": "access_token", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {"method": "GET", "url": "{{base_url}}/api/health/"}
+    },
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"password\": \"Alice12345!\",\n  \"password_confirm\": \"Alice12345!\"\n}"},
+        "url": "{{base_url}}/api/auth/register/"
+      }
+    },
+    {
+      "name": "Obtain JWT",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin12345!\"\n}"},
+        "url": "{{base_url}}/api/auth/token/"
+      }
+    },
+    {
+      "name": "List users",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/api/users/"
+      }
+    },
+    {
+      "name": "Me",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/api/users/me/"
+      }
+    }
+  ]
+}

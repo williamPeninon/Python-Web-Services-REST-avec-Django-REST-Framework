@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    container_name: drf-users-api
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    command: python manage.py runserver 0.0.0.0:8000
+
+  db:
+    image: postgres:16-alpine
+    container_name: drf-users-db
+    environment:
+      POSTGRES_DB: drf_users
+      POSTGRES_USER: drf_users
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
