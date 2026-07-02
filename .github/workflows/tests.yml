@@ -1,12 +1,12 @@
-name: Django tests
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: python manage.py test
+name: Django tests                       # Nom du workflow affiché dans GitHub Actions
+on: [push, pull_request]                 # Déclencheurs : à chaque push et pull request
+jobs:                                    # Liste des jobs à exécuter
+  test:                                  # Job de test
+    runs-on: ubuntu-latest               # Machine virtuelle utilisée (dernière version d'Ubuntu)
+    steps:                               # Étapes successives du job
+      - uses: actions/checkout@v4        # Récupère le code du dépôt
+      - uses: actions/setup-python@v5    # Installe Python
+        with:                            # Paramètres de l'action setup-python
+          python-version: '3.12'         # Version de Python à installer
+      - run: pip install -r requirements.txt  # Installe les dépendances du projet
+      - run: python manage.py test       # Lance la suite de tests Django

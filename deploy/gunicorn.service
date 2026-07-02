@@ -1,14 +1,14 @@
-[Unit]
-Description=Gunicorn Django REST Users API
-After=network.target
+[Unit]                                                          # Section décrivant l'unité systemd
+Description=Gunicorn Django REST Users API                      # Description lisible du service
+After=network.target                                            # Démarre après l'initialisation du réseau
 
-[Service]
-User=www-data
-Group=www-data
-WorkingDirectory=/var/www/django-rest-users-training
-EnvironmentFile=/var/www/django-rest-users-training/.env
-ExecStart=/var/www/django-rest-users-training/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3
-Restart=always
+[Service]                                                       # Section de configuration du service
+User=www-data                                                   # Utilisateur système exécutant le processus
+Group=www-data                                                  # Groupe système exécutant le processus
+WorkingDirectory=/var/www/django-rest-users-training           # Répertoire de travail de l'application
+EnvironmentFile=/var/www/django-rest-users-training/.env       # Fichier des variables d'environnement à charger
+ExecStart=/var/www/django-rest-users-training/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3  # Commande de lancement de gunicorn
+Restart=always                                                  # Redémarre automatiquement le service en cas d'arrêt
 
-[Install]
-WantedBy=multi-user.target
+[Install]                                                       # Section d'installation (activation au boot)
+WantedBy=multi-user.target                                      # Démarre le service en mode multi-utilisateur

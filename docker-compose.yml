@@ -1,25 +1,25 @@
-services:
-  api:
-    build: .
-    container_name: drf-users-api
-    env_file: .env
-    ports:
-      - "8000:8000"
-    volumes:
-      - .:/app
-    command: python manage.py runserver 0.0.0.0:8000
+services:                                   # Déclaration des conteneurs qui composent l'application
+  api:                                      # Service applicatif Django
+    build: .                                # Construit l'image à partir du Dockerfile du dossier courant
+    container_name: drf-users-api           # Nom fixe donné au conteneur
+    env_file: .env                          # Charge les variables d'environnement depuis le fichier .env
+    ports:                                  # Redirection de ports hôte:conteneur
+      - "8000:8000"                         # Expose le port 8000 du conteneur sur le port 8000 de la machine
+    volumes:                                # Montages de volumes
+      - .:/app                              # Monte le code local dans /app (rechargement à chaud)
+    command: python manage.py runserver 0.0.0.0:8000  # Commande de démarrage : serveur de développement Django
 
-  db:
-    image: postgres:16-alpine
-    container_name: drf-users-db
-    environment:
-      POSTGRES_DB: drf_users
-      POSTGRES_USER: drf_users
-      POSTGRES_PASSWORD: secret
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+  db:                                       # Service base de données PostgreSQL
+    image: postgres:16-alpine               # Image officielle PostgreSQL 16 (variante légère alpine)
+    container_name: drf-users-db            # Nom fixe donné au conteneur
+    environment:                            # Variables d'environnement du conteneur Postgres
+      POSTGRES_DB: drf_users                # Nom de la base créée au démarrage
+      POSTGRES_USER: drf_users              # Utilisateur créé au démarrage
+      POSTGRES_PASSWORD: secret             # Mot de passe de cet utilisateur
+    ports:                                  # Redirection de ports hôte:conteneur
+      - "5432:5432"                         # Expose le port PostgreSQL sur la machine
+    volumes:                                # Montages de volumes
+      - postgres_data:/var/lib/postgresql/data  # Persiste les données de la base dans un volume nommé
 
-volumes:
-  postgres_data:
+volumes:                                    # Déclaration des volumes nommés
+  postgres_data:                            # Volume persistant pour les données PostgreSQL

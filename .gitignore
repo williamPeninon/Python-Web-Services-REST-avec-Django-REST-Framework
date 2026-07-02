@@ -1,8 +1,8 @@
-.env
-.venv/
-__pycache__/
-*.pyc
-db.sqlite3
-staticfiles/
-.coverage
-.pytest_cache/
+.env                # Variables d'environnement sensibles (à ne jamais versionner)
+.venv/              # Environnement virtuel Python local
+__pycache__/        # Caches de bytecode Python
+*.pyc               # Fichiers Python compilés
+db.sqlite3          # Base de données SQLite de développement
+staticfiles/        # Fichiers statiques collectés (générés automatiquement)
+.coverage           # Fichier de données de couverture de tests
+.pytest_cache/      # Cache généré par pytest
